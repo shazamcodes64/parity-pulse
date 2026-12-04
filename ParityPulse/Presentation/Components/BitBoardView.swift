@@ -11,7 +11,7 @@ struct BitBoardView: View {
     let onSelect: (Int) -> Void
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
             ForEach(0..<7, id: \.self) { index in
                 BitButton(
                     position: index + 1,
@@ -19,6 +19,7 @@ struct BitBoardView: View {
                     isSelected: selectedIndex == index,
                     onTap: { onSelect(index) }
                 )
+                .frame(width: 42)
             }
         }
         .padding(.vertical, 4)
@@ -39,11 +40,10 @@ private struct BitButton: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Text("\(value)")
-                    .font(.system(size: 22, weight: .bold, design: .monospaced))
+                    .font(.system(size: 20, weight: .bold, design: .monospaced))
                     .foregroundStyle(isSelected ? Color.white : Color.primary)
             }
-            .frame(minWidth: 44, minHeight: 60)
-            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity, minHeight: 56)
             .background(
                 RoundedRectangle(cornerRadius: 10)
                     .fill(isSelected ? Color.accentColor : Color(.systemGray5))

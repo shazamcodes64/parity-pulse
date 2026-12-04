@@ -28,7 +28,7 @@ struct ScreenB_GuidedParityCheck: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 12) {
 
                 // Header
                 VStack(alignment: .leading, spacing: 6) {
