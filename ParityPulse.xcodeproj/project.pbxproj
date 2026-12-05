@@ -26,6 +26,7 @@
 		AA000001000000000000011A /* CodewordRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000011B /* CodewordRowView.swift */; };
 		AA000001000000000000012A /* AudioCueService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000012B /* AudioCueService.swift */; };
 		AA000001000000000000020A /* Hamming74CodecTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000020B /* Hamming74CodecTests.swift */; };
+		AA000001000000000000021A /* GameSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000021B /* GameSessionTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -59,6 +60,7 @@
 		AA000001000000000000012B /* AudioCueService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCueService.swift; sourceTree = "<group>"; };
 		AA000001000000000000013B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA000001000000000000020B /* Hamming74CodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hamming74CodecTests.swift; sourceTree = "<group>"; };
+		AA000001000000000000021B /* GameSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSessionTests.swift; sourceTree = "<group>"; };
 		AA000001000000000000050B /* ParityPulse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ParityPulse.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA000001000000000000060B /* ParityPulseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ParityPulseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -176,6 +178,7 @@
 			isa = PBXGroup;
 			children = (
 				AA000001000000000000020B /* Hamming74CodecTests.swift */,
+				AA000001000000000000021B /* GameSessionTests.swift */,
 			);
 			path = ParityPulseTests;
 			sourceTree = "<group>";
@@ -305,6 +308,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA000001000000000000020A /* Hamming74CodecTests.swift in Sources */,
+				AA000001000000000000021A /* GameSessionTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

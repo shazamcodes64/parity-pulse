@@ -10,15 +10,27 @@ final class GameSession: ObservableObject {
 
     @Published private(set) var currentChallengeIndex: Int = 0
     @Published private(set) var workingBits: [Int] = []        // mutable copy player works on
-    @Published var selectedBitIndex: Int? = nil                // 0-based index into workingBits
+    @Published private(set) var selectedBitIndex: Int? = nil   // 0-based index into workingBits
     @Published private(set) var lastFlipFeedback: FlipFeedback? = nil
     @Published private(set) var challengeStates: [ChallengeState] = []
+    @Published private(set) var isBoardLocked: Bool = false
 
     // MARK: – Types
 
-    enum FlipFeedback {
+    enum FlipFeedback: Equatable {
         case correct
         case incorrect(failingChecks: [Int])   // checkIndex values still failing
+
+        static func == (lhs: FlipFeedback, rhs: FlipFeedback) -> Bool {
+            switch (lhs, rhs) {
+            case (.correct, .correct):
+                return true
+            case (.incorrect(let a), .incorrect(let b)):
+                return a == b
+            default:
+                return false
+            }
+        }
     }
 
     struct ChallengeState {
@@ -71,32 +83,50 @@ final class GameSession: ObservableObject {
 
     // MARK: – Actions
 
-    /// Select a bit (0-based index). Clears previous feedback.
+    /// Select a bit (0-based index). Ignored while board is locked.
     func selectBit(at index: Int) {
+        guard !isBoardLocked else { return }
         guard index >= 0 && index < workingBits.count else { return }
         selectedBitIndex = index
         lastFlipFeedback = nil
     }
 
     /// Flip the currently selected bit and evaluate the result.
+    /// Always generates a one-bit candidate from transmittedCodeword (no accumulation).
     func flipSelectedBit() {
+        guard !isCurrentChallengeVerified else { return }
+        guard !isBoardLocked else { return }
         guard let idx = selectedBitIndex else { return }
-        workingBits[idx] ^= 1
 
-        let syndrome = Hamming74Codec.computeSyndrome(codeword: workingBits)
+        // Build candidate from the original transmitted word — prevents multi-flip accumulation.
+        var candidate = currentChallenge.transmittedCodeword
+        candidate[idx] ^= 1
+        workingBits = candidate
 
-        if syndrome.errorPosition == 0 {
-            // Correct — codeword is now valid
+        if candidate == currentChallenge.originalCodeword {
+            // Exact match: correct repair
             lastFlipFeedback = .correct
             challengeStates[currentChallengeIndex].isVerified = true
-            challengeStates[currentChallengeIndex].correctedCodeword = workingBits
+            challengeStates[currentChallengeIndex].correctedCodeword = candidate
+            selectedBitIndex = nil
+            isBoardLocked = true
         } else {
-            // Incorrect — show which checks still fail
-            let failingChecks = currentParityChecks
+            // Wrong bit: show failing checks, lock board until player resets
+            let failingChecks = Hamming74Codec.parityChecks(codeword: candidate)
                 .filter { !$0.passes }
                 .map { $0.checkIndex }
             lastFlipFeedback = .incorrect(failingChecks: failingChecks)
+            selectedBitIndex = nil
+            isBoardLocked = true
         }
+    }
+
+    /// Restore working bits to the transmitted codeword and re-enable the board.
+    func resetCurrentAttempt() {
+        workingBits = currentChallenge.transmittedCodeword
+        selectedBitIndex = nil
+        lastFlipFeedback = nil
+        isBoardLocked = false
     }
 
     /// Advance to the next challenge.
@@ -117,6 +147,7 @@ final class GameSession: ObservableObject {
         currentChallengeIndex = 0
         lastFlipFeedback = nil
         selectedBitIndex = nil
+        isBoardLocked = false
         challengeStates = scenario.challenges.map { challenge in
             ChallengeState(
                 challengeId: challenge.id,
@@ -133,6 +164,7 @@ final class GameSession: ObservableObject {
         workingBits = currentChallenge.transmittedCodeword
         selectedBitIndex = nil
         lastFlipFeedback = nil
+        isBoardLocked = false
         // Pre-verify clean codewords — no player action required
         if !currentChallenge.isCorrupted {
             challengeStates[currentChallengeIndex].isVerified = true

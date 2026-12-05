@@ -41,6 +41,7 @@ struct ScreenC_RepairDesk: View {
                         bits: session.workingBits,
                         selectedIndex: session.selectedBitIndex,
                         onSelect: { idx in
+                            guard !session.isBoardLocked else { return }
                             session.selectBit(at: idx)
                         }
                     )
@@ -77,7 +78,7 @@ struct ScreenC_RepairDesk: View {
                     .padding()
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(session.selectedBitIndex == nil)
+                .disabled(session.selectedBitIndex == nil || session.isBoardLocked)
                 .accessibilityLabel("Flip selected bit")
                 .accessibilityHint(session.selectedBitIndex != nil
                     ? "Flip bit at position \((session.selectedBitIndex ?? 0) + 1)"
@@ -149,6 +150,18 @@ struct ScreenC_RepairDesk: View {
                 Text("Checks \(checkNames) still fail. The syndrome points to a different bit. Try again.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+
+                Button(action: {
+                    session.resetCurrentAttempt()
+                }) {
+                    Text("Try again")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.orange)
+                .accessibilityLabel("Try again")
             }
             .padding()
             .background(Color.red.opacity(0.1))
