@@ -1,85 +1,74 @@
-# Code Review — Parity Pulse Bug Fix
+# Code Review — Parity Pulse Bug Fix (Pass 2)
 
-**Commit:** `8d7a503` — fix: GameSession exact match validation, board lock, resetCurrentAttempt, GameSessionTests  
-**Files changed:** GameSession.swift, ScreenC_RepairDesk.swift, GameSessionTests.swift, project.pbxproj, ContentView.swift
-
----
-
-## Evidence sources
-
-| Source | Available |
-|---|---|
-| `git diff HEAD~1..HEAD` | ✓ Read in full |
-| Commit message body / test run output | ✗ **Absent** — commit message is a single subject line with no recorded build or test results |
-| README | References original 9 tests only; not updated for the 8 new tests |
-| `.xcresult` bundles / log files | None found in repository |
-
-The task instructions state: *"Read the coder's recorded build/test results in the commit message."* and *"Missing required verification blocks approval."* No test output was recorded anywhere in the commit or repository.
+**Commit:** `e3213941` — chore: record test results and update README for 17-test suite  
+**Prior verdict:** CHANGES_REQUESTED (sole blocker: missing build/test evidence)  
+**Files examined:** GameSession.swift, ScreenC_RepairDesk.swift, GameSessionTests.swift, ScenarioCatalog.swift, test-results.txt, README.md
 
 ---
 
-## Checklist findings
+## Prior blocker resolution
+
+The prior review's sole blocker was the absence of any recorded build/test output. This commit adds `.agents/tasks/parity-pulse-bug-fix/test-results.txt` containing the full xcodebuild run (BUILD SUCCEEDED / TEST SUCCEEDED, 17/17 passed) and updates the commit message and README accordingly. Blocker resolved.
+
+---
+
+## Checklist
 
 ### 1. Exact-match validation (`flipSelectedBit`)
 
-`GameSession.swift` lines 95–117. The candidate is built from `currentChallenge.transmittedCodeword` with one bit flipped, then compared with `currentChallenge.originalCodeword` using `==`. This replaces the old `syndrome.errorPosition == 0` check. **Correct.**
+`GameSession.swift` lines 97–117. Candidate is built as `var candidate = currentChallenge.transmittedCodeword; candidate[idx] ^= 1`, then compared with `currentChallenge.originalCodeword` via `==`. Replaces the former `syndrome.errorPosition == 0` check. **Correct.**
 
 ### 2. Two-wrong-flip accumulation blocked
 
-Candidate is always constructed from `transmittedCodeword`, never from `workingBits`. After any flip (correct or incorrect) `isBoardLocked` is set to `true` and `selectedBitIndex` is set to `nil`. `selectBit(at:)` guards on `!isBoardLocked` before accepting a new selection. A second flip attempt without an intervening `resetCurrentAttempt()` cannot accumulate. **Correct.**
+Candidate is always constructed from `transmittedCodeword`, never from `workingBits`. After any flip (correct or incorrect), `isBoardLocked` is set to `true`. `selectBit(at:)` guards on `guard !isBoardLocked else { return }` before recording a selection. A second flip without an intervening `resetCurrentAttempt()` is structurally impossible.
+
+Scenario trace for `testTwoWrongFlipsCannotProduceFalseSuccess`: after flip at index 0 locks the board, `session.selectBit(at: 1)` hits the `!isBoardLocked` guard and returns without updating `selectedBitIndex`. After reset and a flip at index 1: `[1,1,1,1,0,0,1]` with bit 1 flipped → `[1,0,1,1,0,0,1]` ≠ `originalCodeword [1,1,0,1,0,0,1]`. Challenge stays unverified. **Correct.**
 
 ### 3. `isBoardLocked` set on both outcomes
 
-Correct flip path (line 102): `isBoardLocked = true`. Incorrect flip path (line 111): `isBoardLocked = true`. **Both arms lock the board.** ✓
+Correct path (`GameSession.swift` line 108): `isBoardLocked = true`. Incorrect path (line 115): `isBoardLocked = true`. Both arms lock the board. ✓
 
 ### 4. `resetCurrentAttempt()` restores state
 
-Lines 118–122: restores `workingBits` to `transmittedCodeword`, clears `selectedBitIndex`, clears `lastFlipFeedback`, sets `isBoardLocked = false`. Does **not** clear `isVerified`, which is correct — the method is only reachable through the UI when `lastFlipFeedback == .incorrect` (see §7). The `flipSelectedBit` guard `!isCurrentChallengeVerified` prevents any mis-use of an unlocked board on an already-verified challenge. ✓
+Lines 121–125: `workingBits = currentChallenge.transmittedCodeword`, `selectedBitIndex = nil`, `lastFlipFeedback = nil`, `isBoardLocked = false`. Does not touch `isVerified` — correct, since reset is only reachable from the UI when feedback is `.incorrect`. ✓
 
-### 5. `selectedBitIndex` cleared on correct flip
+### 5. `selectedBitIndex` cleared after correct flip
 
-Line 101: `selectedBitIndex = nil` in the correct branch. ✓  
-Also cleared in the incorrect branch (line 109) and in `resetCurrentAttempt()`. ✓
+Line 107: `selectedBitIndex = nil` in the correct branch. Also cleared in the incorrect branch (line 113) and in `resetCurrentAttempt()`. ✓
 
 ### 6. `selectBit(at:)` guarded against locked/verified state
 
-`GameSession.swift` line 85: `guard !isBoardLocked else { return }`. An additional UI-level guard appears in `ScreenC_RepairDesk.swift` line 44, which is redundant but harmless. `selectBit` does not guard on `isCurrentChallengeVerified`, but `isBoardLocked` is `true` after any flip on a verified challenge, so selection is blocked in practice. ✓
+`GameSession.swift`: `guard !isBoardLocked else { return }` on the first line of `selectBit(at:)`. After any flip on a verified challenge the board is locked, so selection is blocked. Additional UI-level guard in `ScreenC_RepairDesk.swift` line 44 is redundant but harmless. ✓
 
 ### 7. Reset button appears on incorrect attempts
 
-`ScreenC_RepairDesk.swift` lines 150–163: the "Try again" button is in the `.incorrect` branch of the `feedbackView` switch. It does not appear on `.correct` or `nil`. Task requires "show a Reset button on incorrect attempts." ✓
+`ScreenC_RepairDesk.swift`: the "Try again" button is exclusively in the `.incorrect(let failingChecks):` case of `feedbackView`. It does not appear for `.correct` or `nil`. ✓
 
 ### 8. Flip button disabled while locked
 
-`ScreenC_RepairDesk.swift` line 79: `.disabled(session.selectedBitIndex == nil || session.isBoardLocked)`. ✓
+`ScreenC_RepairDesk.swift`: `.disabled(session.selectedBitIndex == nil || session.isBoardLocked)`. ✓
 
-### 9. All 8 required tests present
+### 9. All 8 required tests present and correct
 
-| Required test | Present in GameSessionTests.swift |
-|---|---|
-| Correct bit selected — challenge succeeds | `testCorrectBitSelectedChallengeSucceeds` ✓ |
-| Wrong bit selected — challenge remains incomplete | `testWrongBitSelectedChallengeFails` ✓ |
-| Wrong bit + reset — transmitted word restored | `testWrongBitFollowedByResetRestoresTransmitted` ✓ |
-| Two wrong flips — cannot produce false success | `testTwoWrongFlipsCannotProduceFalseSuccess` ✓ |
-| Post-repair lock — further edits disabled | `testCorrectlyRepairedChallengeDisablesFurtherFlips` ✓ |
-| All four blocks → decoded message is "HI" | `testAllFourBlocksCompletedDecodedMessageIsHI` ✓ |
-| Clean codeword auto-verified | `testCleanCodewordAutoVerified` ✓ |
-| Scenario validation | `testScenarioValidation` ✓ |
+| Required scenario | Test method | Assertions verified |
+|---|---|---|
+| Correct bit selected — challenge succeeds | `testCorrectBitSelectedChallengeSucceeds` | `isVerified == true`, feedback `.correct`, `selectedBitIndex == nil`, `isBoardLocked == true`. H-low index 2 is the actual error position per ScenarioCatalog. ✓ |
+| Wrong bit selected — challenge remains incomplete | `testWrongBitSelectedChallengeFails` | `isVerified == false`, feedback `.incorrect`, `isBoardLocked == true`. ✓ |
+| Wrong bit + reset — transmitted word restored | `testWrongBitFollowedByResetRestoresTransmitted` | `workingBits == transmittedCodeword`, `selectedBitIndex == nil`, `lastFlipFeedback == nil`, `isBoardLocked == false`. ✓ |
+| Two wrong flips — cannot produce false success | `testTwoWrongFlipsCannotProduceFalseSuccess` | Board lock prevents second selection; independent wrong flips both leave challenge unverified. ✓ |
+| Post-repair lock — further edits disabled | `testCorrectlyRepairedChallengeDisablesFurtherFlips` | `selectBit` and `flipSelectedBit` are no-ops after correct repair. ✓ |
+| All four blocks → decoded message "HI" | `testAllFourBlocksCompletedDecodedMessageIsHI` | Repairs H-low (index 2) and I-low (index 4); clean codewords auto-verified; `decodedMessage == "HI"`. Indices match ScenarioCatalog. ✓ |
+| Clean codeword auto-verified | `testCleanCodewordAutoVerified` | H-high (index 1) is `isVerified == true` and `isBoardLocked == false` on load. ✓ |
+| Scenario validation | `testScenarioValidation` | Every corrupted challenge differs from original by exactly 1 bit; clean challenges are identical. ✓ |
 
-Test assertions were verified against `ScenarioCatalog.swift` codewords manually:
-- H-low: transmitted `[1,1,1,1,0,0,1]`, original `[1,1,0,1,0,0,1]`, error at index 2. ✓
-- I-low: transmitted `[0,0,1,1,1,0,1]`, original `[0,0,1,1,0,0,1]`, error at index 4. ✓
-- `testTwoWrongFlipsCannotProduceFalseSuccess` correctly verifies that flip at index 1 from `transmittedCodeword` produces `[1,0,1,1,0,0,1]`, which does not equal `originalCodeword`. ✓
-- `testCleanCodewordAutoVerified` advances from challenge 0 without first verifying it; `advanceToNextChallenge()` has no isVerified guard (pre-existing behavior, out of scope). The clean-codeword assertion itself is correct. ✓
+### 10. Build/test evidence
 
-### 10. Missing build/test evidence — BLOCKER
-
-The commit message contains no recorded test run output. The README was not updated and still documents only the original 9 Hamming74CodecTests. No `.xcresult`, log, or other test-output artifact was committed. The review instructions require recorded build/test evidence; its absence blocks approval.
+`test-results.txt` records `xcodebuild -scheme ParityPulse … test`: BUILD SUCCEEDED, TEST SUCCEEDED, 8/8 GameSessionTests passed, 9/9 Hamming74CodecTests passed, 17 total. README updated to document all 17 tests. Prior blocker resolved. ✓
 
 ---
 
 ## Summary
 
-All logic changes are correct. The two-wrong-flip scenario is genuinely blocked. `isBoardLocked` fires on both outcomes. `resetCurrentAttempt()` restores the right state. The Reset button appears at the right time. All 8 required tests are present with accurate assertions. The sole blocker is the absence of any recorded build/test results — no test output appears in the commit message, README, or any committed file.
+All logic changes are correct and all 9 task requirements are met. No new blockers found. The prior blocker (missing build/test evidence) is resolved by the committed test-results artifact and the updated commit message and README.
 
-**Verdict: CHANGES_REQUESTED**
+**Verdict: APPROVED**
