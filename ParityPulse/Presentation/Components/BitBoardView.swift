@@ -8,6 +8,8 @@ struct BitBoardView: View {
 
     let bits: [Int]
     let selectedIndex: Int?
+    var isLocked: Bool = false
+    var isInteractive: Bool = true
     let onSelect: (Int) -> Void
 
     var body: some View {
@@ -17,9 +19,11 @@ struct BitBoardView: View {
                     position: index + 1,
                     value: bits[index],
                     isSelected: selectedIndex == index,
+                    isLocked: isLocked,
                     onTap: { onSelect(index) }
                 )
                 .frame(width: 42)
+                .accessibilityHidden(!isInteractive)
             }
         }
         .padding(.vertical, 4)
@@ -31,6 +35,7 @@ private struct BitButton: View {
     let position: Int
     let value: Int
     let isSelected: Bool
+    let isLocked: Bool
     let onTap: () -> Void
 
     var body: some View {
@@ -40,7 +45,8 @@ private struct BitButton: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 Text("\(value)")
-                    .font(.system(size: 20, weight: .bold, design: .monospaced))
+                    .font(.system(.title3, design: .monospaced).weight(.bold))
+                    .minimumScaleFactor(0.7)
                     .foregroundStyle(isSelected ? Color.white : Color.primary)
             }
             .frame(maxWidth: .infinity, minHeight: 56)
@@ -56,7 +62,9 @@ private struct BitButton: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Bit \(position), value \(value)")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityHint("Double-tap to select this bit")
+        .accessibilityHint(isLocked
+            ? "Board is locked. Tap Try Again to reset."
+            : "Double-tap to select this bit")
     }
 }
 

@@ -75,6 +75,12 @@ struct ScreenD_MessageRestored: View {
                                 bits: corrected,
                                 highlightedPositions: diffPositions
                             )
+                            if challenge.isCorrupted == false {
+                                Text("✓ No errors — no correction needed")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .padding(.leading, 8)
+                            }
                         }
                         .padding(.horizontal)
                         .padding(.vertical, 8)
@@ -93,8 +99,8 @@ struct ScreenD_MessageRestored: View {
 
                 // Replay button (FR-08)
                 Button(action: {
-                    session.restart()
                     onReplay()
+                    session.restart()
                 }) {
                     HStack {
                         Image(systemName: "arrow.counterclockwise")

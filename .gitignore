@@ -1,0 +1,17 @@
+# Xcode
+.DS_Store
+build/
+DerivedData/
+*.xcuserstate
+*.xcbkptlist
+*.moved-aside
+*.xccheckout
+*.xcscmblueprint
+.swiftpm/
+.build/
+xcuserdata/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride

@@ -136,12 +136,6 @@ final class GameSession: ObservableObject {
         loadCurrentChallenge()
     }
 
-    /// Mark the current codeword as verified without flipping (for clean codewords).
-    func markCleanCodewordVerified() {
-        challengeStates[currentChallengeIndex].isVerified = true
-        challengeStates[currentChallengeIndex].correctedCodeword = workingBits
-    }
-
     /// Reset the entire session (for replay).
     func restart() {
         currentChallengeIndex = 0

@@ -6,7 +6,9 @@ import AVFoundation
 /// Sound is off by default; the player can toggle it on the result screen.
 final class AudioCueService: ObservableObject {
 
-    @Published var soundEnabled: Bool = false
+    @Published var soundEnabled: Bool = UserDefaults.standard.bool(forKey: "soundEnabled") {
+        didSet { UserDefaults.standard.set(soundEnabled, forKey: "soundEnabled") }
+    }
 
     static let shared = AudioCueService()
     private init() {}

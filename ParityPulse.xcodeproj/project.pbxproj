@@ -25,6 +25,7 @@
 		AA000001000000000000010A /* ParityCheckGroupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000010B /* ParityCheckGroupView.swift */; };
 		AA000001000000000000011A /* CodewordRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000011B /* CodewordRowView.swift */; };
 		AA000001000000000000012A /* AudioCueService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000012B /* AudioCueService.swift */; };
+		AA000001000000000000014A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000014B /* Assets.xcassets */; };
 		AA000001000000000000020A /* Hamming74CodecTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000020B /* Hamming74CodecTests.swift */; };
 		AA000001000000000000021A /* GameSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000021B /* GameSessionTests.swift */; };
 /* End PBXBuildFile section */
@@ -59,6 +60,7 @@
 		AA000001000000000000011B /* CodewordRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodewordRowView.swift; sourceTree = "<group>"; };
 		AA000001000000000000012B /* AudioCueService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCueService.swift; sourceTree = "<group>"; };
 		AA000001000000000000013B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA000001000000000000014B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA000001000000000000020B /* Hamming74CodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hamming74CodecTests.swift; sourceTree = "<group>"; };
 		AA000001000000000000021B /* GameSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSessionTests.swift; sourceTree = "<group>"; };
 		AA000001000000000000050B /* ParityPulse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ParityPulse.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -97,6 +99,7 @@
 			children = (
 				AA000001000000000000001B /* ParityPulseApp.swift */,
 				AA000001000000000000002B /* ContentView.swift */,
+				AA000001000000000000014B /* Assets.xcassets */,
 				AA0000010000000000000900 /* Domain */,
 				AA0000010000000000000901 /* Scenario */,
 				AA0000010000000000000902 /* Session */,
@@ -272,6 +275,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA000001000000000000014A /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

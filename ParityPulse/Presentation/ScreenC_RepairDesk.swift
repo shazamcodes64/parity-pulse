@@ -40,8 +40,10 @@ struct ScreenC_RepairDesk: View {
                     BitBoardView(
                         bits: session.workingBits,
                         selectedIndex: session.selectedBitIndex,
+                        isLocked: session.isBoardLocked,
                         onSelect: { idx in
                             guard !session.isBoardLocked else { return }
+                            audio.play(.flip)
                             session.selectBit(at: idx)
                         }
                     )
@@ -82,7 +84,7 @@ struct ScreenC_RepairDesk: View {
                 .accessibilityLabel("Flip selected bit")
                 .accessibilityHint(session.selectedBitIndex != nil
                     ? "Flip bit at position \((session.selectedBitIndex ?? 0) + 1)"
-                    : "Select a bit first")
+                    : "")
 
                 // Feedback (FR-06)
                 feedbackView
@@ -90,6 +92,17 @@ struct ScreenC_RepairDesk: View {
                 Spacer(minLength: 32)
             }
             .padding(.horizontal)
+        }
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    audio.soundEnabled.toggle()
+                } label: {
+                    Image(systemName: audio.soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                }
+                .accessibilityLabel(audio.soundEnabled ? "Sound on" : "Sound off")
+                .accessibilityHint("Toggle sound effects")
+            }
         }
     }
 

@@ -44,8 +44,9 @@ struct ScreenB_GuidedParityCheck: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Here's a 7-bit codeword with one flipped bit:")
                         .font(.subheadline)
-                    BitBoardView(bits: exampleCorrupted, selectedIndex: nil, onSelect: { _ in })
+                    BitBoardView(bits: exampleCorrupted, selectedIndex: nil, isInteractive: false, onSelect: { _ in })
                         .accessibilityElement(children: .contain)
+                        .accessibilityLabel("Example codeword: \(exampleCorrupted.map(String.init).joined(separator: " "))")
                 }
 
                 Divider()
@@ -104,6 +105,7 @@ struct ScreenB_GuidedParityCheck: View {
                             .padding()
                     }
                     .buttonStyle(.borderedProminent)
+                    .accessibilityLabel("Show parity check \(revealStep + 1) of 3")
                 } else {
                     Button(action: onUnderstood) {
                         Text("I understand — let me fix the signal")
@@ -112,7 +114,7 @@ struct ScreenB_GuidedParityCheck: View {
                             .padding()
                     }
                     .buttonStyle(.borderedProminent)
-                    .accessibilityLabel("I understand")
+                    .accessibilityLabel("I understand, proceed to repair")
                     .accessibilityHint("Proceed to the repair desk")
                     .transition(.opacity)
                 }

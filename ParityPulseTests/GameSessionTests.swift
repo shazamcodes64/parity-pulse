@@ -177,4 +177,63 @@ final class GameSessionTests: XCTestCase {
             }
         }
     }
+
+    // MARK: – testAdvanceAtLastChallengeBoundary
+
+    /// Advancing past the last challenge must not push the index out of bounds.
+    func testAdvanceAtLastChallengeBoundary() {
+        let session = makeSession()
+
+        // Walk to the last challenge (index 3)
+        while session.currentChallengeIndex < session.scenario.challenges.count - 1 {
+            session.advanceToNextChallenge()
+        }
+        XCTAssertEqual(session.currentChallengeIndex, 3)
+
+        // One more advance must be a no-op
+        session.advanceToNextChallenge()
+        XCTAssertEqual(session.currentChallengeIndex, 3,
+                       "index must not go out of bounds at the last challenge")
+        XCTAssertLessThan(session.currentChallengeIndex, session.scenario.challenges.count)
+        _ = session.currentChallenge // must not crash
+    }
+
+    // MARK: – testRestartFromMidSession
+
+    /// restart() from the middle of a session must fully reset state.
+    func testRestartFromMidSession() {
+        let session = makeSession()
+
+        // Complete challenge 0 (H-low, corrupted) and advance to challenge 1
+        session.selectBit(at: 2)
+        session.flipSelectedBit()
+        XCTAssertTrue(session.isCurrentChallengeVerified)
+        session.advanceToNextChallenge()
+        XCTAssertEqual(session.currentChallengeIndex, 1)
+
+        session.restart()
+
+        XCTAssertEqual(session.currentChallengeIndex, 0,
+                      "restart must reset currentChallengeIndex to 0")
+        XCTAssertFalse(session.allChallengesVerified,
+                       "restart must clear all challenge verification")
+        XCTAssertEqual(session.workingBits,
+                       session.scenario.challenges[0].transmittedCodeword,
+                       "workingBits must equal the first challenge's transmitted codeword after restart")
+    }
+
+    // MARK: – testSelectBitOutOfBoundsIsIgnored
+
+    /// Out-of-bounds bit selection must be ignored without crashing.
+    func testSelectBitOutOfBoundsIsIgnored() {
+        let session = makeSession()
+
+        session.selectBit(at: 7)
+        XCTAssertNil(session.selectedBitIndex,
+                     "selectBit(at: 7) must be ignored; selectedBitIndex should remain nil")
+
+        session.selectBit(at: -1)
+        XCTAssertNil(session.selectedBitIndex,
+                     "selectBit(at: -1) must be ignored; selectedBitIndex should remain nil")
+    }
 }

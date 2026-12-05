@@ -138,4 +138,22 @@ final class Hamming74CodecTests: XCTestCase {
         XCTAssertEqual(s1, s2)
         XCTAssertEqual(s1.errorPosition, 1 + 0 + 4)  // = 5
     }
+
+    // MARK: – MessageDecoder drops a trailing unpaired codeword gracefully
+
+    func testMessageDecoderOddCodewordCount() {
+        let codeword = Hamming74Codec.encode(nibble: 0x8)
+        let (message, corrections) = MessageDecoder.decode(codewords: [codeword])
+        XCTAssertEqual(message, "",
+                       "a single unpaired codeword must be dropped, producing an empty message")
+        XCTAssertEqual(corrections.count, 1)
+    }
+
+    // MARK: – MessageDecoder handles empty input
+
+    func testMessageDecoderEmpty() {
+        let (message, corrections) = MessageDecoder.decode(codewords: [])
+        XCTAssertEqual(message, "", "empty codeword array must decode to an empty message")
+        XCTAssertEqual(corrections.count, 0)
+    }
 }
