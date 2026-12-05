@@ -36,7 +36,8 @@ ParityPulse/
 │           ├── CodewordRowView.swift       # Displays one codeword with positions
 │           └── ParityCheckGroupView.swift  # Visual parity-check group indicator
 └── ParityPulseTests/
-    └── Hamming74CodecTests.swift     # Unit tests for codec, syndrome, decoder, scenario
+    ├── Hamming74CodecTests.swift     # Unit tests for codec, syndrome, decoder, scenario
+    └── GameSessionTests.swift        # Unit tests for session validation, board lock, reset
 ```
 
 ## How to build
@@ -70,7 +71,9 @@ xcodebuild \
   test
 ```
 
-The test suite (`Hamming74CodecTests`) covers:
+The test suite covers two files and 17 tests total.
+
+**`Hamming74CodecTests`** (9 tests) — codec, syndrome, and decoder:
 
 | Test | What it checks |
 |---|---|
@@ -84,7 +87,20 @@ The test suite (`Hamming74CodecTests`) covers:
 | `testSingleBitErrors` | Each codeword with one flipped bit yields `errorPosition` equal to the flipped position |
 | `testSyndromeEquality` | `Syndrome` value-equality works as expected |
 
-All 9 tests pass.
+**`GameSessionTests`** (8 tests) — session validation, board lock, and reset:
+
+| Test | What it checks |
+|---|---|
+| `testCorrectBitSelectedChallengeSucceeds` | Flipping the correct bit verifies the challenge and locks the board |
+| `testWrongBitSelectedChallengeFails` | Flipping a wrong bit leaves challenge unverified and locks the board |
+| `testWrongBitFollowedByResetRestoresTransmitted` | `resetCurrentAttempt()` restores working bits and unlocks the board |
+| `testTwoWrongFlipsCannotProduceFalseSuccess` | Multi-flip accumulation is impossible; two wrong positions cannot produce a false pass |
+| `testCorrectlyRepairedChallengeDisablesFurtherFlips` | Board stays locked after a correct repair; further selects and flips are no-ops |
+| `testAllFourBlocksCompletedDecodedMessageIsHI` | Repairing both corrupted codewords in the scenario decodes to exactly "HI" |
+| `testCleanCodewordAutoVerified` | A clean codeword is auto-verified on load without locking the board |
+| `testScenarioValidation` | Every corrupted challenge differs from its original by exactly one bit; clean challenges are identical |
+
+All 17 tests pass.
 
 ## Architecture overview
 

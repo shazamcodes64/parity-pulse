@@ -1,0 +1,28 @@
+Test run: 2026-12-05 08:52:53
+Command: xcodebuild -scheme ParityPulse -destination 'platform=iOS Simulator,id=968F1C5F-F20E-4773-B8E2-EA458DEECE78' test -project ParityPulse.xcodeproj
+
+BUILD SUCCEEDED
+** TEST SUCCEEDED **
+
+--- GameSessionTests (8 tests, all passed) ---
+testAllFourBlocksCompletedDecodedMessageIsHI   passed (0.002s)
+testCleanCodewordAutoVerified                  passed (0.001s)
+testCorrectBitSelectedChallengeSucceeds        passed (0.001s)
+testCorrectlyRepairedChallengeDisablesFurtherFlips  passed (0.001s)
+testScenarioValidation                         passed (0.001s)
+testTwoWrongFlipsCannotProduceFalseSuccess      passed (0.001s)
+testWrongBitFollowedByResetRestoresTransmitted passed (0.004s)
+testWrongBitSelectedChallengeFails             passed (0.001s)
+
+--- Hamming74CodecTests (9 tests, all passed) ---
+testAllNibblesRoundTrip         passed (0.001s)
+testCleanCodewordSyndrome       passed (0.001s)
+testDecodeCorrectsSingleBitErrors  passed (0.001s)
+testEvenParityOnCleanCodewords  passed (0.001s)
+testMessageDecoderRoundTrip     passed (0.001s)
+testParityChecksStructure       passed (0.001s)
+testScenarioCodewordsAreValid   passed (0.001s)
+testSingleBitErrors             passed (0.001s)
+testSyndromeEquality            passed (0.001s)
+
+Total: 17 tests, 17 passed, 0 failed.
