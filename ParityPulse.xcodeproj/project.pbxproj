@@ -28,6 +28,16 @@
 		AA000001000000000000014A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000014B /* Assets.xcassets */; };
 		AA000001000000000000020A /* Hamming74CodecTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000020B /* Hamming74CodecTests.swift */; };
 		AA000001000000000000021A /* GameSessionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000021B /* GameSessionTests.swift */; };
+		AA000001000000000000015A /* TransmissionError.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000015B /* TransmissionError.swift */; };
+		AA000001000000000000016A /* EncodingStrategy.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000016B /* EncodingStrategy.swift */; };
+		AA000001000000000000017A /* TransmissionPacket.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000017B /* TransmissionPacket.swift */; };
+		AA000001000000000000018A /* TransmissionEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000018B /* TransmissionEncoder.swift */; };
+		AA000001000000000000019A /* NoisePattern.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000001000000000000019B /* NoisePattern.swift */; };
+		AA00000100000000000001AA /* NoiseChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000100000000000001AB /* NoiseChannel.swift */; };
+		AA00000100000000000001BA /* RecoveryStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000100000000000001BB /* RecoveryStatus.swift */; };
+		AA00000100000000000001CA /* TransmissionResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000100000000000001CB /* TransmissionResult.swift */; };
+		AA00000100000000000001DA /* TransmissionSimulator.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000100000000000001DB /* TransmissionSimulator.swift */; };
+		AA00000100000000000001EA /* TransmissionEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000100000000000001EB /* TransmissionEngineTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -63,6 +73,16 @@
 		AA000001000000000000014B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA000001000000000000020B /* Hamming74CodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Hamming74CodecTests.swift; sourceTree = "<group>"; };
 		AA000001000000000000021B /* GameSessionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameSessionTests.swift; sourceTree = "<group>"; };
+		AA000001000000000000015B /* TransmissionError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransmissionError.swift; sourceTree = "<group>"; };
+		AA000001000000000000016B /* EncodingStrategy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncodingStrategy.swift; sourceTree = "<group>"; };
+		AA000001000000000000017B /* TransmissionPacket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransmissionPacket.swift; sourceTree = "<group>"; };
+		AA000001000000000000018B /* TransmissionEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransmissionEncoder.swift; sourceTree = "<group>"; };
+		AA000001000000000000019B /* NoisePattern.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoisePattern.swift; sourceTree = "<group>"; };
+		AA00000100000000000001AB /* NoiseChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoiseChannel.swift; sourceTree = "<group>"; };
+		AA00000100000000000001BB /* RecoveryStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryStatus.swift; sourceTree = "<group>"; };
+		AA00000100000000000001CB /* TransmissionResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransmissionResult.swift; sourceTree = "<group>"; };
+		AA00000100000000000001DB /* TransmissionSimulator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransmissionSimulator.swift; sourceTree = "<group>"; };
+		AA00000100000000000001EB /* TransmissionEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransmissionEngineTests.swift; sourceTree = "<group>"; };
 		AA000001000000000000050B /* ParityPulse.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ParityPulse.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA000001000000000000060B /* ParityPulseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ParityPulseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -103,6 +123,7 @@
 				AA0000010000000000000900 /* Domain */,
 				AA0000010000000000000901 /* Scenario */,
 				AA0000010000000000000902 /* Session */,
+				AA0000010000000000000907 /* Transmission */,
 				AA0000010000000000000903 /* Presentation */,
 				AA0000010000000000000904 /* Audio */,
 				AA0000010000000000000905 /* Resources */,
@@ -137,6 +158,22 @@
 				AA00000100000000000000AB /* GameSession.swift */,
 			);
 			path = Session;
+			sourceTree = "<group>";
+		};
+		AA0000010000000000000907 /* Transmission */ = {
+			isa = PBXGroup;
+			children = (
+				AA000001000000000000015B /* TransmissionError.swift */,
+				AA000001000000000000016B /* EncodingStrategy.swift */,
+				AA000001000000000000017B /* TransmissionPacket.swift */,
+				AA000001000000000000018B /* TransmissionEncoder.swift */,
+				AA000001000000000000019B /* NoisePattern.swift */,
+				AA00000100000000000001AB /* NoiseChannel.swift */,
+				AA00000100000000000001BB /* RecoveryStatus.swift */,
+				AA00000100000000000001CB /* TransmissionResult.swift */,
+				AA00000100000000000001DB /* TransmissionSimulator.swift */,
+			);
+			path = Transmission;
 			sourceTree = "<group>";
 		};
 		AA0000010000000000000903 /* Presentation */ = {
@@ -182,6 +219,7 @@
 			children = (
 				AA000001000000000000020B /* Hamming74CodecTests.swift */,
 				AA000001000000000000021B /* GameSessionTests.swift */,
+				AA00000100000000000001EB /* TransmissionEngineTests.swift */,
 			);
 			path = ParityPulseTests;
 			sourceTree = "<group>";
@@ -304,6 +342,15 @@
 				AA000001000000000000010A /* ParityCheckGroupView.swift in Sources */,
 				AA000001000000000000011A /* CodewordRowView.swift in Sources */,
 				AA000001000000000000012A /* AudioCueService.swift in Sources */,
+				AA000001000000000000015A /* TransmissionError.swift in Sources */,
+				AA000001000000000000016A /* EncodingStrategy.swift in Sources */,
+				AA000001000000000000017A /* TransmissionPacket.swift in Sources */,
+				AA000001000000000000018A /* TransmissionEncoder.swift in Sources */,
+				AA000001000000000000019A /* NoisePattern.swift in Sources */,
+				AA00000100000000000001AA /* NoiseChannel.swift in Sources */,
+				AA00000100000000000001BA /* RecoveryStatus.swift in Sources */,
+				AA00000100000000000001CA /* TransmissionResult.swift in Sources */,
+				AA00000100000000000001DA /* TransmissionSimulator.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -313,6 +360,7 @@
 			files = (
 				AA000001000000000000020A /* Hamming74CodecTests.swift in Sources */,
 				AA000001000000000000021A /* GameSessionTests.swift in Sources */,
+				AA00000100000000000001EA /* TransmissionEngineTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
